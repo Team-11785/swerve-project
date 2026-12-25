@@ -17,4 +17,9 @@ public class ReplayHardware implements RobotHardware {
   public GyroIO createPigeon2IO() {
     return new GyroIONone();
   }
+
+  @Override
+  public GyroIO createT265IO() {
+    return new GyroIONone();
+  }
 }

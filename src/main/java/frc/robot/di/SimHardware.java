@@ -9,6 +9,7 @@ import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import org.ironmaple.simulation.seasonspecific.reefscape2025.Arena2025Reefscape;
 import org.team11785.starforge.swerve.ModuleCorner;
 import org.team11785.starforge.swerve.io.GyroIO;
+import org.team11785.starforge.swerve.io.GyroIONone;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.sim.ChassisPhysics;
 import org.team11785.starforge.swerve.sim.GyroIOSim;
@@ -39,16 +40,16 @@ public class SimHardware implements RobotHardware {
    * @param startPose where the simulated robot is placed on the field
    * @param steerKaVoltsPerRotPerSecSq measured steer kA that sets the sim steer inertia; zero or
    *     less keeps {@link ChassisPhysics#steerInertiaKgMetersSquared()}
-   * @param driveMotor the drive and steer motor model
    */
   public SimHardware(
       Pose2d startPose,
       ChassisPhysics chassis,
       double steerKaVoltsPerRotPerSecSq,
       DCMotor driveMotor,
+      DCMotor steerMotor,
       double wheelInertiaKgMetersSquared) {
     TunerSwerve swerve = TunerModules.swerve();
-    moduleSpec = swerve.moduleSimSpec(driveMotor, driveMotor);
+    moduleSpec = swerve.moduleSimSpec(driveMotor, steerMotor);
     steerControl = swerve.steerControlSpec();
     driveGains =
         swerve.simDriveGains(
@@ -78,6 +79,11 @@ public class SimHardware implements RobotHardware {
   @Override
   public GyroIO createPigeon2IO() {
     return new GyroIOSim(drivetrain.getGyroSimulation());
+  }
+
+  @Override
+  public GyroIO createT265IO() {
+    return new GyroIONone();
   }
 
   /** The robot stands on the blue side, so the sim opens on blue. */

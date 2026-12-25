@@ -33,8 +33,8 @@ public final class Constants {
   /** The bus every drivetrain device lives on. Change the bus name in TunerConstants. */
   public static final CANBus CAN_BUS = TunerConstants.kCANBus;
 
-  /** Field Oriented Control on every Phoenix control request: 6328 ran Manta on Phoenix Pro. */
-  public static final boolean USE_FOC = true;
+  /** Field Oriented Control on every Phoenix control request. It needs a Phoenix Pro license. */
+  public static final boolean USE_FOC = false;
 
   /** High-frequency odometry rate. CAN FD (CANivore) can carry 250 Hz; the roboRIO bus 100 Hz. */
   public static final double ODOMETRY_HZ = CAN_BUS.isNetworkFD() ? 250.0 : 100.0;
@@ -51,8 +51,7 @@ public final class Constants {
 
   /**
    * TODO-measure: how the Pigeon 2 is mounted. Bolt it down, run Tuner X's mount calibration, and
-   * copy the yaw, pitch and roll it reports. Manta's only gyro is a Pigeon 2; its CAN ID comes from
-   * TunerConstants.
+   * copy the yaw, pitch and roll it reports. Its CAN ID comes from TunerConstants.
    */
   public static final GyroMountPose PIGEON_2_MOUNT_POSE = GyroMountPose.FLAT_FACING_FORWARD;
 
@@ -63,18 +62,62 @@ public final class Constants {
   public static final Pose2d START_POSE = new Pose2d(7.2, 4.19, Rotation2d.kPi);
 
   /**
-   * The robot body for the physics sim. Bumpers are 6328's {@code robotWidth} (28 in frame plus 2
-   * in bumpers each side). TODO-measure: Manta's mass is not in 6328's code; 62 kg is an estimate
-   * of a 125 lb robot with battery and bumpers. The wheel grip is maple-sim's figure for standard
-   * neoprene tread (its table: Colsons 0.90, neoprene tread 1.43, blue nitrile tread 1.54). The
-   * steer inertia is maple-sim's figure for every COTS module; TunerConstants' 0.004 kg·m² is a
-   * placeholder that is too small for maple-sim to integrate.
+   * TODO-measure: the CAD's weight with battery and an aluminum belly plate. The CAD has no bumpers
+   * or wiring, so replace it with a scale reading. Keep it equal to {@code
+   * deploy/pathplanner/settings.json}.
    */
-  public static final ChassisPhysics CHASSIS_PHYSICS =
-      new ChassisPhysics(62.0, 0.8128, 0.8128, 1.426, 0.03);
+  private static final double ROBOT_MASS_KG = 23.3;
 
-  /** Kraken X60s with FOC, matching {@link #USE_FOC}; the drive and steer motors in the sim. */
-  public static final DCMotor DRIVE_MOTOR = DCMotor.getKrakenX60Foc(1);
+  /** TODO-measure: an estimate from the CAD's part weights. */
+  private static final double ROBOT_MOMENT_OF_INERTIA_KG_METERS_SQUARED = 2.5;
+
+  /** TODO-measure: the bumpers, outside to outside. The CAD has none. */
+  private static final double BUMPER_LENGTH_METERS = 0.9;
+
+  private static final double BUMPER_WIDTH_METERS = 0.9;
+
+  /**
+   * TODO-measure: SDS publishes no grip figure for spike grip; this is maple-sim's for neoprene.
+   */
+  private static final double SPIKE_GRIP_TREAD_COEFFICIENT_OF_FRICTION = 1.426;
+
+  /** maple-sim's figure for every COTS module; Tuner X's 0.004 is too small for it to integrate. */
+  private static final double STEER_INERTIA_KG_METERS_SQUARED = 0.03;
+
+  private static final double PATH_PLANNER_WHEEL_COEFFICIENT_OF_FRICTION = 1.2;
+  private static final double PATH_TRANSLATION_KP = 5.0;
+  private static final double PATH_ROTATION_KP = 5.0;
+  private static final int ONE_MOTOR = 1;
+
+  /** The robot body for the physics sim. */
+  public static final ChassisPhysics CHASSIS_PHYSICS =
+      new ChassisPhysics(
+          ROBOT_MASS_KG,
+          BUMPER_LENGTH_METERS,
+          BUMPER_WIDTH_METERS,
+          SPIKE_GRIP_TREAD_COEFFICIENT_OF_FRICTION,
+          STEER_INERTIA_KG_METERS_SQUARED);
+
+  /** Kraken X60s without FOC, matching {@link #USE_FOC}. */
+  public static final DCMotor DRIVE_MOTOR = DCMotor.getKrakenX60(ONE_MOTOR);
+
+  /** Kraken X44s without FOC. */
+  public static final DCMotor STEER_MOTOR = DCMotor.getKrakenX44(ONE_MOTOR);
+
+  /**
+   * Full stick on the robot. Starforge squares the stick after a 0.1 deadband, so 0.5 is about 20%
+   * of top speed, the limit for the first tests. Set to 1.0 for full speed.
+   */
+  private static final double DRIVER_STICK_SCALE = 0.5;
+
+  /** Full stick in the sim: 4.69 m/s, the top speed of the original swerve template. */
+  private static final double SIM_DRIVER_STICK_SCALE = 0.892;
+
+  /** Change the scale live here. It is a logged input, so a replay uses the recorded value. */
+  public static final String DRIVER_STICK_SCALE_KEY = "/Tuning/DriverStickScale";
+
+  public static final double DEFAULT_DRIVER_STICK_SCALE =
+      currentMode == Mode.SIM ? SIM_DRIVER_STICK_SCALE : DRIVER_STICK_SCALE;
 
   /**
    * TODO-measure: the drive wheel, gears and rotor seen at the wheel, kg·m². The drive kA check
@@ -89,13 +132,15 @@ public final class Constants {
    */
   public static final double STEER_KA_VOLTS_PER_ROT_PER_SEC_SQ = 0.0;
 
-  /**
-   * The robot as PathPlanner models it: {@link #CHASSIS_PHYSICS}'s 62 kg estimate, the AdvantageKit
-   * template's moment of inertia and wheel grip, Kraken X60 FOC drive motors, and path-following kP
-   * 5 for translation and rotation.
-   */
+  /** The robot as PathPlanner models it, and its path-following kP. */
   public static final PathPlannerSettings PATH_PLANNER =
-      new PathPlannerSettings(CHASSIS_PHYSICS.massKilograms(), 6.883, 1.2, DRIVE_MOTOR, 5.0, 5.0);
+      new PathPlannerSettings(
+          ROBOT_MASS_KG,
+          ROBOT_MOMENT_OF_INERTIA_KG_METERS_SQUARED,
+          PATH_PLANNER_WHEEL_COEFFICIENT_OF_FRICTION,
+          DRIVE_MOTOR,
+          PATH_TRANSLATION_KP,
+          PATH_ROTATION_KP);
 
   private static Mode simModeFromEnvironment() {
     return "REPLAY".equalsIgnoreCase(System.getenv(SIM_MODE_ENV_VAR)) ? Mode.REPLAY : Mode.SIM;

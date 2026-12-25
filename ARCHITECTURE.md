@@ -8,11 +8,12 @@ robot's numbers and wiring. Every class gets what it needs through its construct
 RobotContainer            composition root: hardware for the mode, drive, auto chooser, bindings
   di/                     how the robot is put together
     RobotHardware         interface: creates IO objects
-      RealHardware        Krakens + CANcoders + Pigeon 2
+      RealHardware        Krakens + CANcoders + Pigeon 2 + T265
       SimHardware         maple-sim drivetrain on Arena2025Reefscape
       ReplayHardware      empty IO, AdvantageKit fills it from the log
-    DriveContainer        module IOs + the Pigeon 2 -> Starforge's SwerveDriveFactory
+    DriveContainer        module IOs + the gyros -> Starforge's SwerveDriveFactory
     TunerModules          the only reader of generated/TunerConstants
+  controls/ScaledDriveInput  limits the driver's speed
   generated/TunerConstants  the drivetrain; drive gains per wheel rotation
   diagnostics/LoopStage   the stages Robot times each loop
 ```

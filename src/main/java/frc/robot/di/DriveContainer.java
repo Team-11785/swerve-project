@@ -14,10 +14,11 @@ import org.team11785.starforge.swerve.tuner.TunerSwerve;
 /**
  * Builds the drive from Starforge's swerve. The graph is the same for real, sim and replay; only
  * the {@link RobotHardware} passed in differs, which is what keeps replay faithful. Heading comes
- * from the Pigeon 2, and from the wheel encoders while it is disconnected.
+ * from the first connected of the Pigeon 2, the T265 and the wheel encoders.
  */
 public class DriveContainer {
   private static final String PIGEON_2_LOG_NAME = "Pigeon2";
+  private static final String T265_LOG_NAME = "T265";
 
   private final TunerSwerve swerve = TunerModules.swerve();
   private final DriveConfig config = swerve.driveConfig();
@@ -25,7 +26,10 @@ public class DriveContainer {
 
   public DriveContainer(RobotHardware hardware, Lock odometryLock) {
     ModuleIO[] moduleIOs = createModuleIOs(hardware);
-    List<NamedGyro> gyros = List.of(new NamedGyro(hardware.createPigeon2IO(), PIGEON_2_LOG_NAME));
+    List<NamedGyro> gyros =
+        List.of(
+            new NamedGyro(hardware.createPigeon2IO(), PIGEON_2_LOG_NAME),
+            new NamedGyro(hardware.createT265IO(), T265_LOG_NAME));
     hardware.start();
     drive = SwerveDriveFactory.create(moduleIOs, gyros, config, odometryLock);
   }

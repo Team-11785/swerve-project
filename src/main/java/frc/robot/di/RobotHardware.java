@@ -11,8 +11,10 @@ import org.team11785.starforge.swerve.io.ModuleIO;
 public interface RobotHardware {
   ModuleIO createModuleIO(ModuleCorner corner);
 
-  /** Manta's only gyro. */
   GyroIO createPigeon2IO();
+
+  /** The backup gyro: a RealSense T265 read over NetworkTables from the t265-roborio bridge. */
+  GyroIO createT265IO();
 
   /** Starts background work (like the odometry thread) once every IO object exists. */
   default void start() {}

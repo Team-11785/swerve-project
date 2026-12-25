@@ -12,6 +12,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.controls.ScaledDriveInput;
 import frc.robot.di.DriveContainer;
 import frc.robot.di.RealHardware;
 import frc.robot.di.ReplayHardware;
@@ -20,6 +21,7 @@ import frc.robot.di.SimHardware;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixOdometryThread;
 import org.team11785.starforge.hardware.phoenix.PhoenixSignals;
@@ -52,7 +54,11 @@ public class RobotContainer {
   private final Lock odometryLock = new ReentrantLock();
   private final CommandXboxController controller =
       new CommandXboxController(DRIVER_CONTROLLER_PORT);
-  private final DriveInput driverSticks = new XboxDriveInput(controller);
+  private final DriveInput driverSticks =
+      new ScaledDriveInput(
+          new XboxDriveInput(controller),
+          new LoggedNetworkNumber(
+              Constants.DRIVER_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_STICK_SCALE));
   private final RobotHardware hardware;
   private final Drive drive;
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -98,6 +104,7 @@ public class RobotContainer {
           Constants.CHASSIS_PHYSICS,
           Constants.STEER_KA_VOLTS_PER_ROT_PER_SEC_SQ,
           Constants.DRIVE_MOTOR,
+          Constants.STEER_MOTOR,
           Constants.DRIVE_WHEEL_INERTIA_KG_METERS_SQUARED);
       case REPLAY -> new ReplayHardware();
     };

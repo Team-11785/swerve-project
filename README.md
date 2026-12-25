@@ -4,9 +4,23 @@ A swerve drive on the Starforge library, taken from [Starforge Manta](https://gi
 2025 robot rebuilt on the [Starforge](https://github.com/Team-11785/starforge) library. Its
 mechanisms, scoring, vision and LEDs are removed.
 
-**The numbers are 6328 Manta's**: 6.122:1 drive, 21.43:1 steer, 1.9413 in wheels, 22.75 in track,
-62 kg (an estimate) and their CAN IDs. The encoder offsets are placeholders. Change
-`generated/TunerConstants.java` and `Constants.java` before running this on another robot.
+## The robot
+
+SDS MK5n modules (R3, 5.27:1), Kraken X60 drive and X44 steer, 4 in wheels, 0.604 m square wheel
+spacing, everything on the roboRIO CAN bus. Heading comes from the Pigeon 2, then the T265, then the
+wheel encoders. Sizes are from the team's CAD.
+
+**Check before driving the real robot**, in this order:
+
+1. CAN IDs in `generated/TunerConstants.java`
+2. Motor directions
+3. The four encoder offsets (all 0 now)
+4. The drive pinion: 16 teeth is R3, 14 is R2, 12 is R1
+5. How the Pigeon 2 is mounted
+6. Weight and bumper size, marked `TODO-measure` in `Constants.java`
+
+Full stick is about 20% of top speed on the robot and 4.69 m/s in the sim. Change it live with
+`/Tuning/DriverStickScale`, or in `Constants.java`.
 
 ## Run it
 
