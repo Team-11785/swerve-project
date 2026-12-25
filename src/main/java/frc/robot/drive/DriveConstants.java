@@ -11,12 +11,22 @@ import org.team11785.starforge.swerve.sim.ChassisPhysics;
  * marked TODO-measure on the robot.
  */
 public final class DriveConstants {
-  private static final double ROBOT_MASS_KG = 50.0;
+  /**
+   * TODO-measure: the CAD's weight with battery and an aluminum belly plate. The CAD has no bumpers
+   * or wiring, so replace it with a scale reading.
+   */
+  private static final double ROBOT_MASS_KG = 23.3;
+
   private static final double BUMPER_LENGTH_METERS = 0.9;
   private static final double BUMPER_WIDTH_METERS = 0.9;
-  private static final double NEOPRENE_TREAD_COEFFICIENT_OF_FRICTION = 1.426;
+
+  /**
+   * TODO-measure: SDS publishes no grip figure for spike grip; this is maple-sim's for neoprene.
+   */
+  private static final double SPIKE_GRIP_TREAD_COEFFICIENT_OF_FRICTION = 1.426;
+
   private static final double MAPLE_SIM_COTS_STEER_INERTIA_KG_METERS_SQUARED = 0.03;
-  private static final double ROBOT_MOMENT_OF_INERTIA_KG_METERS_SQUARED = 6.883;
+  private static final double ROBOT_MOMENT_OF_INERTIA_KG_METERS_SQUARED = 2.5;
   private static final double PATHPLANNER_WHEEL_COEFFICIENT_OF_FRICTION = 1.2;
   private static final double PATH_TRANSLATION_KP = 5.0;
   private static final double PATH_ROTATION_KP = 5.0;
@@ -40,7 +50,7 @@ public final class DriveConstants {
           ROBOT_MASS_KG,
           BUMPER_LENGTH_METERS,
           BUMPER_WIDTH_METERS,
-          NEOPRENE_TREAD_COEFFICIENT_OF_FRICTION,
+          SPIKE_GRIP_TREAD_COEFFICIENT_OF_FRICTION,
           MAPLE_SIM_COTS_STEER_INERTIA_KG_METERS_SQUARED);
 
   /** Kraken X60s without FOC, matching {@code RobotConstants.USE_FOC}. */

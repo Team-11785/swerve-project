@@ -24,8 +24,9 @@ import edu.wpi.first.units.measure.*;
 // https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
 /**
  * The CAN ids, motor directions, gear ratios and sizes come from Team-11785/swerve-drive-controler
- * (SDS MK5n, R3 drive gear). TODO-measure: its encoder offsets are still 0, and its CAN ids are
- * marked "CHANGE ME". Check both before driving on the floor.
+ * (SDS MK5n, R3 drive gear). The module positions come from the CAD: a 737.2 mm square frame with
+ * each wheel center 2.625 in inside its outer edges. TODO-measure: its encoder offsets are still 0,
+ * and its CAN ids are marked "CHANGE ME". Check both before driving on the floor.
  */
 public class TunerConstants {
   // Both sets of gains need to be tuned to your individual robot.
@@ -45,9 +46,10 @@ public class TunerConstants {
   /**
    * Motor rotations per wheel rotation. Tuner X writes the drive gains per motor rotation, but
    * Starforge's drive Talon counts wheel rotations (SensorToMechanismRatio), so kP and kV are
-   * scaled by it. Keep this conversion after every Tuner X regenerate.
+   * scaled by it. Keep this conversion after every Tuner X regenerate. These are the three gear
+   * stages of an SDS MK5n with the R3 pinion.
    */
-  private static final double kDriveGearRatio = 5.27;
+  private static final double kDriveGearRatio = (54.0 / 16.0) * (25.0 / 32.0) * (30.0 / 15.0);
 
   // When using closed-loop control, the drive motor uses the control
   // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
@@ -107,14 +109,14 @@ public class TunerConstants {
 
   // Theoretical free speed (m/s) at 12 V applied output;
   // This needs to be tuned to your individual robot
-  public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(5.8);
+  public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(6.05);
 
   // Every 1 rotation of the azimuth results in kCoupleRatio drive motor turns;
   // This may need to be tuned to your individual robot
-  private static final double kCoupleRatio = 3.8181818181818183;
+  private static final double kCoupleRatio = (54.0 / 16.0) * (25.0 / 32.0);
 
   private static final double kSteerGearRatio = 287.0 / 11.0;
-  private static final Distance kWheelRadius = Meters.of(0.05);
+  private static final Distance kWheelRadius = Inches.of(2.0);
 
   private static final boolean kInvertLeftSide = false;
   private static final boolean kInvertRightSide = false;
@@ -168,8 +170,8 @@ public class TunerConstants {
   private static final boolean kFrontLeftSteerMotorInverted = false;
   private static final boolean kFrontLeftEncoderInverted = false;
 
-  private static final Distance kFrontLeftXPos = Meters.of(0.295);
-  private static final Distance kFrontLeftYPos = Meters.of(0.3025);
+  private static final Distance kFrontLeftXPos = Meters.of(0.302);
+  private static final Distance kFrontLeftYPos = Meters.of(0.302);
 
   // Front Right
   private static final int kFrontRightDriveMotorId = 3;
@@ -179,8 +181,8 @@ public class TunerConstants {
   private static final boolean kFrontRightSteerMotorInverted = false;
   private static final boolean kFrontRightEncoderInverted = false;
 
-  private static final Distance kFrontRightXPos = Meters.of(0.295);
-  private static final Distance kFrontRightYPos = Meters.of(-0.3025);
+  private static final Distance kFrontRightXPos = Meters.of(0.302);
+  private static final Distance kFrontRightYPos = Meters.of(-0.302);
 
   // Back Left
   private static final int kBackLeftDriveMotorId = 5;
@@ -190,8 +192,8 @@ public class TunerConstants {
   private static final boolean kBackLeftSteerMotorInverted = false;
   private static final boolean kBackLeftEncoderInverted = false;
 
-  private static final Distance kBackLeftXPos = Meters.of(-0.295);
-  private static final Distance kBackLeftYPos = Meters.of(0.3025);
+  private static final Distance kBackLeftXPos = Meters.of(-0.302);
+  private static final Distance kBackLeftYPos = Meters.of(0.302);
 
   // Back Right
   private static final int kBackRightDriveMotorId = 7;
@@ -201,8 +203,8 @@ public class TunerConstants {
   private static final boolean kBackRightSteerMotorInverted = false;
   private static final boolean kBackRightEncoderInverted = false;
 
-  private static final Distance kBackRightXPos = Meters.of(-0.295);
-  private static final Distance kBackRightYPos = Meters.of(-0.3025);
+  private static final Distance kBackRightXPos = Meters.of(-0.302);
+  private static final Distance kBackRightYPos = Meters.of(-0.302);
 
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
