@@ -37,6 +37,12 @@ public final class RobotConstants {
    */
   public static final double DRIVER_STICK_SCALE = 0.5;
 
+  /** Full stick in the sim is 4.69 m/s, the top speed of the original swerve template. */
+  public static final double SIM_DRIVER_STICK_SCALE = 0.892;
+
+  /** Change the scale live here. It is a logged input, so a replay uses the recorded value. */
+  public static final String DRIVER_STICK_SCALE_KEY = "/Tuning/DriverStickScale";
+
   public static final int DRIVER_CONTROLLER_PORT = 0;
 
   private RobotConstants() {}

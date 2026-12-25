@@ -11,9 +11,10 @@ import frc.robot.di.RobotHardware;
 import frc.robot.di.SimHardware;
 import frc.robot.drive.DriveConstants;
 import frc.robot.sim.SimConstants;
+import frc.robot.sim.SimFields;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-import org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt;
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixOdometryThread;
 import org.team11785.starforge.hardware.phoenix.PhoenixSignals;
@@ -35,6 +36,7 @@ public class RobotContainer {
     hardware = createHardware(mode);
     DriveContainer driveContainer = new DriveContainer(hardware, odometryLock);
     Drive drive = driveContainer.getDrive();
+    drive.setPose(SimConstants.START_POSE);
     hardware.start();
     driveContainer.reportDriveFeedforward(
         DriveConstants.DRIVE_MOTOR,
@@ -42,7 +44,11 @@ public class RobotContainer {
         DriveConstants.DRIVE_WHEEL_INERTIA_KG_METERS_SQUARED);
     PathPlannerSetup.configure(drive, driveContainer.getConfig(), DriveConstants.PATH_PLANNER);
     autos = new AutoContainer(drive);
-    DriverBindings.bind(new CommandXboxController(RobotConstants.DRIVER_CONTROLLER_PORT), drive);
+    DriverBindings.bind(
+        new CommandXboxController(RobotConstants.DRIVER_CONTROLLER_PORT),
+        drive,
+        new LoggedNetworkNumber(
+            RobotConstants.DRIVER_STICK_SCALE_KEY, defaultDriverStickScale(mode)));
   }
 
   /** Refreshes every Phoenix signal in one CAN call. Robot runs this before the scheduler. */
@@ -59,11 +65,17 @@ public class RobotContainer {
     return autos.selected();
   }
 
+  private static double defaultDriverStickScale(RobotMode mode) {
+    return mode == RobotMode.SIM
+        ? RobotConstants.SIM_DRIVER_STICK_SCALE
+        : RobotConstants.DRIVER_STICK_SCALE;
+  }
+
   private RobotHardware createHardware(RobotMode mode) {
     return switch (mode) {
       case REAL -> new RealHardware(createPhoenixContext(), DriveConstants.PIGEON_2_MOUNT_POSE);
       case SIM -> new SimHardware(
-          new Arena2026Rebuilt(SimConstants.RAMPS_ARE_WALLS), SimConstants.START_POSE);
+          SimFields.create(SimConstants.FIELD_HAS_WALLS), SimConstants.START_POSE);
       case REPLAY -> new ReplayHardware();
     };
   }

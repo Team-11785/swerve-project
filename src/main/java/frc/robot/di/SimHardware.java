@@ -1,7 +1,9 @@
 package frc.robot.di;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import frc.robot.drive.DriveConstants;
+import frc.robot.sim.SimConstants;
 import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.COTS;
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
@@ -72,6 +74,12 @@ public class SimHardware implements RobotHardware {
   @Override
   public GyroIO createT265IO() {
     return new GyroIONone();
+  }
+
+  @Override
+  public void start() {
+    DriverStationSim.setAllianceStationId(SimConstants.START_ALLIANCE_STATION);
+    DriverStationSim.notifyNewData();
   }
 
   @Override
