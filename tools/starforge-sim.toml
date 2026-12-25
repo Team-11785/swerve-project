@@ -1,0 +1,15 @@
+# The sim plans, run by Starforge's `starforge` command through tools/starforge.sh.
+
+[replay]
+plan = "drive"
+
+[plans.drive]
+steps = [
+  { seconds = 1.0, mode = "disabled" },
+  { seconds = 2.0, mode = "teleop", driver = { left_y = -0.8 } },
+  { seconds = 2.0, mode = "teleop", driver = { left_x = -0.6 } },
+  { seconds = 2.0, mode = "teleop", driver = { right_x = -0.7 } },
+  { seconds = 0.2, mode = "teleop", driver = { buttons = ["b"] } },
+  { seconds = 2.0, mode = "teleop", driver = { left_y = -0.6, right_x = 0.5 } },
+  { seconds = 1.0, mode = "disabled" },
+]

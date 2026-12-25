@@ -185,3 +185,11 @@ compile_commands.json
 
 # Version file
 src/main/java/frc/robot/BuildConstants.java
+
+# Python
+__pycache__/
+
+
+# AdvantageScope robot models (83 MB, fetched by AdvantageScope itself)
+*.glb
+ascope/Robot_Manta/

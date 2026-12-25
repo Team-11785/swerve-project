@@ -7,14 +7,20 @@
 
 package frc.robot;
 
+import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.diagnostics.LoopStage;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.team11785.starforge.diagnostics.AdvantageKitStageRecorder;
+import org.team11785.starforge.diagnostics.FpgaClock;
+import org.team11785.starforge.diagnostics.LoopStageTimer;
+import org.team11785.starforge.diagnostics.StarforgeAutoLogOutputs;
 
 /**
  * The VM is configured to automatically run this class, and to call the functions corresponding to
@@ -23,10 +29,20 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
  * project.
  */
 public class Robot extends LoggedRobot {
+  /**
+   * Lowest real-time priority. Raising it higher can starve the roboRIO's own system threads. Set
+   * once and never lowered, as in 6328's robot code.
+   */
+  private static final int MAIN_THREAD_REALTIME_PRIORITY = 1;
+
   private Command autonomousCommand;
   private RobotContainer robotContainer;
+  private final LoopStageTimer loopTimer =
+      new LoopStageTimer(new FpgaClock(), new AdvantageKitStageRecorder(), LoopStage.TOTAL);
 
   public Robot() {
+    StarforgeAutoLogOutputs.allow();
+
     // Record metadata
     Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
     Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
@@ -44,13 +60,9 @@ public class Robot extends LoggedRobot {
     // Set up data receivers & replay source
     switch (Constants.currentMode) {
       case REAL:
-        // Running on a real robot, log to a USB stick ("/U/logs")
-        Logger.addDataReceiver(new WPILOGWriter());
-        Logger.addDataReceiver(new NT4Publisher());
-        break;
-
       case SIM:
-        // Running a physics simulator, log to NT
+        // Log to a file ("/U/logs" on the robot's USB stick, "logs/" in sim) and to NT
+        Logger.addDataReceiver(new WPILOGWriter());
         Logger.addDataReceiver(new NT4Publisher());
         break;
 
@@ -69,24 +81,21 @@ public class Robot extends LoggedRobot {
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our autonomous chooser on the dashboard.
     robotContainer = new RobotContainer();
+
+    if (Constants.currentMode == Constants.Mode.REAL) {
+      Threads.setCurrentThreadPriority(true, MAIN_THREAD_REALTIME_PRIORITY);
+    }
   }
 
   /** This function is called periodically during all modes. */
   @Override
   public void robotPeriodic() {
-    // Optionally switch the thread to high priority to improve loop
-    // timing (see the template project documentation for details)
-    // Threads.setCurrentThreadPriority(true, 99);
-
-    // Runs the Scheduler. This is responsible for polling buttons, adding
-    // newly-scheduled commands, running already-scheduled commands, removing
-    // finished or interrupted commands, and running subsystem periodic() methods.
-    // This must be called from the robot's periodic block in order for anything in
-    // the Command-based framework to work.
+    loopTimer.startLoop();
+    robotContainer.refreshSensors();
+    loopTimer.endStage(LoopStage.PHOENIX_REFRESH);
     CommandScheduler.getInstance().run();
-
-    // Return to non-RT thread priority (do not modify the first argument)
-    // Threads.setCurrentThreadPriority(false, 10);
+    loopTimer.endStage(LoopStage.COMMANDS);
+    loopTimer.endLoop();
   }
 
   /** This function is called once when the robot is disabled. */
@@ -131,7 +140,6 @@ public class Robot extends LoggedRobot {
   /** This function is called once when test mode is enabled. */
   @Override
   public void testInit() {
-    // Cancels all running commands at the start of test mode.
     CommandScheduler.getInstance().cancelAll();
   }
 
@@ -145,5 +153,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called periodically whilst in simulation. */
   @Override
-  public void simulationPeriodic() {}
+  public void simulationPeriodic() {
+    robotContainer.simulationPeriodic();
+  }
 }
