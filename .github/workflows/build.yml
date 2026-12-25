@@ -11,6 +11,8 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     container: wpilib/roborio-cross-ubuntu:2024-22.04
+    env:
+      LC_ALL: C.UTF-8
     steps:
       - name: Checkout Starforge
         uses: actions/checkout@v4
