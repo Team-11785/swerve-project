@@ -4,12 +4,24 @@ on:
   push:
   pull_request:
 
+# Starforge is not on a public Maven site yet, so CI builds it from source into the local Maven.
+
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     container: wpilib/roborio-cross-ubuntu:2024-22.04
     steps:
+      - name: Checkout Starforge
+        uses: actions/checkout@v4
+        with:
+          repository: Team-11785/starforge
+          path: starforge-src
+      - name: Publish Starforge to the local Maven
+        working-directory: starforge-src
+        run: chmod +x gradlew && ./gradlew publishToMavenLocal -x test
+      - name: Remove the Starforge checkout
+        run: rm -rf starforge-src
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Grant execute permission
