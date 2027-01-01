@@ -1,6 +1,7 @@
 package frc.robot.di;
 
 import edu.wpi.first.math.system.plant.DCMotor;
+import frc.robot.controls.SafetySwitch;
 import java.util.List;
 import java.util.concurrent.locks.Lock;
 import org.team11785.starforge.swerve.Drive;
@@ -24,8 +25,8 @@ public class DriveContainer {
   private final DriveConfig config = swerve.driveConfig();
   private final Drive drive;
 
-  public DriveContainer(RobotHardware hardware, Lock odometryLock) {
-    ModuleIO[] moduleIOs = createModuleIOs(hardware);
+  public DriveContainer(RobotHardware hardware, Lock odometryLock, SafetySwitch safety) {
+    ModuleIO[] moduleIOs = createModuleIOs(hardware, safety);
     List<NamedGyro> gyros =
         List.of(
             new NamedGyro(hardware.createPigeon2IO(), PIGEON_2_LOG_NAME),
@@ -54,11 +55,11 @@ public class DriveContainer {
         .report();
   }
 
-  private static ModuleIO[] createModuleIOs(RobotHardware hardware) {
+  private static ModuleIO[] createModuleIOs(RobotHardware hardware, SafetySwitch safety) {
     ModuleCorner[] corners = ModuleCorner.values();
     ModuleIO[] moduleIOs = new ModuleIO[corners.length];
     for (int i = 0; i < corners.length; i++) {
-      moduleIOs[i] = hardware.createModuleIO(corners[i]);
+      moduleIOs[i] = new SafeModuleIO(hardware.createModuleIO(corners[i]), safety);
     }
     return moduleIOs;
   }

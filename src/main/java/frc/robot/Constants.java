@@ -12,6 +12,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.controls.DriverFeel;
 import frc.robot.generated.TunerConstants;
 import org.team11785.starforge.hardware.phoenix.PhoenixSettings;
 import org.team11785.starforge.swerve.io.phoenix.GyroMountPose;
@@ -56,10 +57,10 @@ public final class Constants {
   public static final GyroMountPose PIGEON_2_MOUNT_POSE = GyroMountPose.FLAT_FACING_FORWARD;
 
   /**
-   * Where the simulated robot is placed: on the blue starting line. The odometry starts here in
-   * every mode, because replay cannot tell a sim log from a real one.
+   * Where the simulated robot is placed: on the blue starting line, facing away from the driver.
+   * The odometry starts here in every mode, because replay cannot tell a sim log from a real one.
    */
-  public static final Pose2d START_POSE = new Pose2d(7.2, 4.19, Rotation2d.kPi);
+  public static final Pose2d START_POSE = new Pose2d(7.2, 4.19, Rotation2d.kZero);
 
   /**
    * TODO-measure: swerve-drive-controler's estimate with battery, without bumpers, added up from
@@ -104,32 +105,31 @@ public final class Constants {
   /** Kraken X44s without FOC. */
   public static final DCMotor STEER_MOTOR = DCMotor.getKrakenX44(ONE_MOTOR);
 
-  /**
-   * Full stick on the robot. Starforge squares the stick after a 0.1 deadband, so 0.5 is about 20%
-   * of top speed, the limit for the first tests. Set to 1.0 for full speed.
-   */
-  private static final double DRIVER_STICK_SCALE = 0.5;
+  /** Full stick as a fraction of top speed, before {@link #DRIVER_SPEED_LIMIT_KEY} changes it. */
+  public static final double DEFAULT_DRIVER_SPEED_LIMIT = 0.2;
 
-  /** Full stick in the sim: 4.69 m/s, the top speed of the original swerve template. */
-  private static final double SIM_DRIVER_STICK_SCALE = 0.909;
+  /** Full-speed turning, before {@link #DRIVER_TURN_LIMIT_KEY} changes it. */
+  public static final double DEFAULT_DRIVER_TURN_DEGREES_PER_SECOND = 30.0;
 
-  /**
-   * Full right stick on the robot: about 30 degrees per second, as in swerve-drive-controler. Like
-   * {@link #DRIVER_STICK_SCALE}, it is squared after the 0.1 deadband.
-   */
-  private static final double DRIVER_TURN_STICK_SCALE = 0.276;
+  /** Change the limits live here. They are logged inputs, so a replay uses the recorded values. */
+  public static final String DRIVER_SPEED_LIMIT_KEY = "/Tuning/DriverSpeedLimit";
 
-  /** Change the scale live here. It is a logged input, so a replay uses the recorded value. */
-  public static final String DRIVER_STICK_SCALE_KEY = "/Tuning/DriverStickScale";
+  public static final String DRIVER_TURN_LIMIT_KEY = "/Tuning/DriverTurnDegreesPerSecond";
 
-  public static final double DEFAULT_DRIVER_STICK_SCALE =
-      currentMode == Mode.SIM ? SIM_DRIVER_STICK_SCALE : DRIVER_STICK_SCALE;
+  /** The driver's feel, the same as in swerve-drive-controler. */
+  public static final DriverFeel DRIVER_FEEL =
+      new DriverFeel(
+          0.1, // stick deadband
+          0.4, // slow mode scale
+          6.0, // acceleration, m/s^2
+          Math.toRadians(60.0), // turn acceleration, rad/s^2
+          4.0, // heading kP, rad/s per radian
+          Math.toRadians(1.5), // heading tolerance
+          0.7, // right stick push before the robot follows it
+          Math.toRadians(6.0)); // right stick wobble
 
-  /** Change the turning scale live here. Logged like {@link #DRIVER_STICK_SCALE_KEY}. */
-  public static final String DRIVER_TURN_STICK_SCALE_KEY = "/Tuning/DriverTurnStickScale";
-
-  public static final double DEFAULT_DRIVER_TURN_STICK_SCALE =
-      currentMode == Mode.SIM ? SIM_DRIVER_STICK_SCALE : DRIVER_TURN_STICK_SCALE;
+  /** The safety switch starts on everywhere but the sim. While it is on, no swerve motor moves. */
+  public static final boolean SAFETY_ON_AT_START = currentMode != Mode.SIM;
 
   /**
    * TODO-measure: the drive wheel, gears and rotor seen at the wheel, kg·m². The drive kA check

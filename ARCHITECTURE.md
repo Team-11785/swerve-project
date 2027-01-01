@@ -12,8 +12,11 @@ RobotContainer            composition root: hardware for the mode, drive, auto c
       SimHardware         maple-sim drivetrain on Arena2025Reefscape
       ReplayHardware      empty IO, AdvantageKit fills it from the log
     DriveContainer        module IOs + the gyros -> Starforge's SwerveDriveFactory
+    SafeModuleIO          keeps a module off while Safety is on or its encoder is lost
     TunerModules          the only reader of generated/TunerConstants
-  controls/ScaledDriveInput  limits the driver's speed
+  controls/               the driver's side, the same as swerve-drive-controler
+    DriveWithJoysticks    the sticks; DriverFeel holds its numbers
+    SafetySwitch          the dashboard's Safety switch
   generated/TunerConstants  the drivetrain; drive gains per wheel rotation
   diagnostics/LoopStage   the stages Robot times each loop
 ```

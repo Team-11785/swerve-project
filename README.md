@@ -20,9 +20,12 @@ wheel encoders. These numbers match
 5. How the Pigeon 2 is mounted
 6. Weight and bumper size, marked `TODO-measure` in `Constants.java`
 
-Full stick is about 20% of top speed on the robot and 4.69 m/s in the sim. Full turn is about 30°/s
-on the robot. Change them live with `/Tuning/DriverStickScale` and `/Tuning/DriverTurnStickScale`, or
-in `Constants.java`.
+It drives like swerve-drive-controler: full stick is 20% of top speed (about 1.2 m/s) and turning is
+30°/s, in the sim too. Change them live with `/Tuning/DriverSpeedLimit` and
+`/Tuning/DriverTurnDegreesPerSecond`, or in `Constants.java`.
+
+The **Safety** switch is on every time the real robot starts, and nothing moves until you turn it off
+with Y or `SmartDashboard/Safety`.
 
 ## Run it
 
@@ -48,8 +51,11 @@ true position. `RealOutputs/Odometry/Robot` is where the robot thinks it is.
 | Driver (port 0) | Does |
 | --- | --- |
 | Left stick | field-relative drive |
-| Right stick | turn |
-| A (hold) / X / B | face 0° / X-lock / re-zero heading |
+| Right stick | face where the stick points |
+| Left trigger (hold) | slow mode, 40% |
+| Start | re-zero heading |
+| X (hold) / B (hold) | wheels in an X / wheels straight |
+| Y | Safety on or off |
 
 ## Where to look
 

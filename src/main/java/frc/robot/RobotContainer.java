@@ -10,9 +10,11 @@ package frc.robot;
 import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.controls.ScaledDriveInput;
+import frc.robot.controls.DriveWithJoysticks;
+import frc.robot.controls.SafetySwitch;
 import frc.robot.di.DriveContainer;
 import frc.robot.di.RealHardware;
 import frc.robot.di.ReplayHardware;
@@ -25,17 +27,12 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixOdometryThread;
 import org.team11785.starforge.hardware.phoenix.PhoenixSignals;
-import org.team11785.starforge.input.DriveInput;
-import org.team11785.starforge.input.XboxDriveInput;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.characterization.DriveSysId;
 import org.team11785.starforge.swerve.characterization.FeedforwardCharacterization;
 import org.team11785.starforge.swerve.characterization.SteerSysId;
 import org.team11785.starforge.swerve.characterization.WheelRadiusSpinCharacterization;
-import org.team11785.starforge.swerve.command.DriveAtAngle;
-import org.team11785.starforge.swerve.command.JoystickDrive;
 import org.team11785.starforge.swerve.command.ResetHeading;
-import org.team11785.starforge.swerve.command.StopWithX;
 import org.team11785.starforge.swerve.pathplanner.PathPlannerSetup;
 import org.team11785.starforge.swerve.tuning.SteerStepTest;
 import org.team11785.starforge.swerve.tuning.TenSpinTest;
@@ -54,20 +51,14 @@ public class RobotContainer {
   private final Lock odometryLock = new ReentrantLock();
   private final CommandXboxController controller =
       new CommandXboxController(DRIVER_CONTROLLER_PORT);
-  private final DriveInput driverSticks =
-      new ScaledDriveInput(
-          new XboxDriveInput(controller),
-          new LoggedNetworkNumber(
-              Constants.DRIVER_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_STICK_SCALE),
-          new LoggedNetworkNumber(
-              Constants.DRIVER_TURN_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_TURN_STICK_SCALE));
+  private final SafetySwitch safety = new SafetySwitch(Constants.SAFETY_ON_AT_START);
   private final RobotHardware hardware;
   private final Drive drive;
   private final LoggedDashboardChooser<Command> autoChooser;
 
   public RobotContainer() {
     hardware = createHardware(Constants.currentMode);
-    DriveContainer driveContainer = new DriveContainer(hardware, odometryLock);
+    DriveContainer driveContainer = new DriveContainer(hardware, odometryLock, safety);
     drive = driveContainer.getDrive();
     drive.setPose(Constants.START_POSE);
     driveContainer.reportDriveFeedforward(
@@ -85,6 +76,7 @@ public class RobotContainer {
   /** Refreshes every Phoenix signal in one CAN call. Robot runs this before the scheduler. */
   public void refreshSensors() {
     phoenixSignals.refreshAll();
+    safety.updateAlert();
   }
 
   /**
@@ -151,12 +143,22 @@ public class RobotContainer {
     autoChooser.addOption("Tuning T4: Ten Spin Test", new TenSpinTest(drive));
   }
 
-  /** A holds the robot at 0°, X locks the wheels in an X, B re-zeroes field forward. */
+  /** The same buttons as swerve-drive-controler. */
   private void configureButtonBindings() {
-    drive.setDefaultCommand(new JoystickDrive(drive, driverSticks));
+    drive.setDefaultCommand(
+        new DriveWithJoysticks(
+            drive,
+            controller,
+            Constants.DRIVER_FEEL,
+            new LoggedNetworkNumber(
+                Constants.DRIVER_SPEED_LIMIT_KEY, Constants.DEFAULT_DRIVER_SPEED_LIMIT),
+            new LoggedNetworkNumber(
+                Constants.DRIVER_TURN_LIMIT_KEY,
+                Constants.DEFAULT_DRIVER_TURN_DEGREES_PER_SECOND)));
 
-    controller.a().whileTrue(new DriveAtAngle(drive, driverSticks, Rotation2d.kZero));
-    controller.x().onTrue(new StopWithX(drive));
-    controller.b().onTrue(new ResetHeading(drive));
+    controller.start().onTrue(new ResetHeading(drive));
+    controller.x().whileTrue(Commands.run(drive::stopWithX, drive));
+    controller.b().whileTrue(Commands.run(() -> drive.pointModules(Rotation2d.kZero), drive));
+    controller.y().onTrue(Commands.runOnce(safety::toggle, drive).ignoringDisable(true));
   }
 }

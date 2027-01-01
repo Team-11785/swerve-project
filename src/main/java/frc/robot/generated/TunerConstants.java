@@ -35,9 +35,10 @@ public class TunerConstants {
   // The steer motor uses any SwerveModule.SteerRequestType control request with
   // the
   // output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
+  // kP is swerve-drive-controler's 0.25 motor power per radian, in volts per rotation
   private static final Slot0Configs steerGains =
       new Slot0Configs()
-          .withKP(100)
+          .withKP(0.25 * 12.0 * 2.0 * Math.PI)
           .withKI(0)
           .withKD(0.5)
           .withKS(0.1)
@@ -54,13 +55,9 @@ public class TunerConstants {
 
   // When using closed-loop control, the drive motor uses the control
   // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
+  // kP is 0, as in swerve-drive-controler: no wheel speed correction yet. It was 0.1
   private static final Slot0Configs driveGains =
-      new Slot0Configs()
-          .withKP(0.1 * kDriveGearRatio)
-          .withKI(0)
-          .withKD(0)
-          .withKS(0)
-          .withKV(0.124 * kDriveGearRatio);
+      new Slot0Configs().withKP(0).withKI(0).withKD(0).withKS(0).withKV(0.124 * kDriveGearRatio);
 
   // The closed-loop output type to use for the steer motors;
   // This affects the PID/FF gains for the steer motors
@@ -83,7 +80,7 @@ public class TunerConstants {
 
   // The stator current at which the wheels start to slip;
   // This needs to be tuned to your individual robot. Starforge uses it as the drive
-  // stator limit, so it is the controller repo's drive motor limit
+  // stator limit, so it is swerve-drive-controler's drive motor limit
   private static final Current kSlipCurrent = Amps.of(60.0);
 
   // Initial configs for the drive and steer motors and the azimuth encoder; these
@@ -107,7 +104,13 @@ public class TunerConstants {
                   .withStatorCurrentLimit(Amps.of(40))
                   .withStatorCurrentLimitEnable(true)
                   .withSupplyCurrentLimit(Amps.of(20))
-                  .withSupplyCurrentLimitEnable(true));
+                  .withSupplyCurrentLimitEnable(true))
+          // swerve-drive-controler steers with at most 15% power. Raise this before running the
+          // Steer SysId tests. The sim does not model it
+          .withVoltage(
+              new VoltageConfigs()
+                  .withPeakForwardVoltage(Volts.of(0.15 * 12.0))
+                  .withPeakReverseVoltage(Volts.of(-0.15 * 12.0)));
   private static final CANcoderConfiguration encoderInitialConfigs = new CANcoderConfiguration();
   // Configs for the Pigeon 2; leave this null to skip applying Pigeon 2 configs
   private static final Pigeon2Configuration pigeonConfigs = null;
