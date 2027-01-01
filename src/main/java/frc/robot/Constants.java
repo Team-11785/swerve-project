@@ -62,11 +62,11 @@ public final class Constants {
   public static final Pose2d START_POSE = new Pose2d(7.2, 4.19, Rotation2d.kPi);
 
   /**
-   * TODO-measure: the CAD's weight with battery and an aluminum belly plate. The CAD has no bumpers
-   * or wiring, so replace it with a scale reading. Keep it equal to {@code
+   * TODO-measure: swerve-drive-controler's estimate with battery, without bumpers, added up from
+   * the parts. Replace it with a scale reading. Keep it equal to {@code
    * deploy/pathplanner/settings.json}.
    */
-  private static final double ROBOT_MASS_KG = 23.3;
+  private static final double ROBOT_MASS_KG = 22.0;
 
   /** TODO-measure: an estimate from the CAD's part weights. */
   private static final double ROBOT_MOMENT_OF_INERTIA_KG_METERS_SQUARED = 2.5;
@@ -111,13 +111,25 @@ public final class Constants {
   private static final double DRIVER_STICK_SCALE = 0.5;
 
   /** Full stick in the sim: 4.69 m/s, the top speed of the original swerve template. */
-  private static final double SIM_DRIVER_STICK_SCALE = 0.892;
+  private static final double SIM_DRIVER_STICK_SCALE = 0.909;
+
+  /**
+   * Full right stick on the robot: about 30 degrees per second, as in swerve-drive-controler. Like
+   * {@link #DRIVER_STICK_SCALE}, it is squared after the 0.1 deadband.
+   */
+  private static final double DRIVER_TURN_STICK_SCALE = 0.276;
 
   /** Change the scale live here. It is a logged input, so a replay uses the recorded value. */
   public static final String DRIVER_STICK_SCALE_KEY = "/Tuning/DriverStickScale";
 
   public static final double DEFAULT_DRIVER_STICK_SCALE =
       currentMode == Mode.SIM ? SIM_DRIVER_STICK_SCALE : DRIVER_STICK_SCALE;
+
+  /** Change the turning scale live here. Logged like {@link #DRIVER_STICK_SCALE_KEY}. */
+  public static final String DRIVER_TURN_STICK_SCALE_KEY = "/Tuning/DriverTurnStickScale";
+
+  public static final double DEFAULT_DRIVER_TURN_STICK_SCALE =
+      currentMode == Mode.SIM ? SIM_DRIVER_STICK_SCALE : DRIVER_TURN_STICK_SCALE;
 
   /**
    * TODO-measure: the drive wheel, gears and rotor seen at the wheel, kg·m². The drive kA check

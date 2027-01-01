@@ -58,7 +58,9 @@ public class RobotContainer {
       new ScaledDriveInput(
           new XboxDriveInput(controller),
           new LoggedNetworkNumber(
-              Constants.DRIVER_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_STICK_SCALE));
+              Constants.DRIVER_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_STICK_SCALE),
+          new LoggedNetworkNumber(
+              Constants.DRIVER_TURN_STICK_SCALE_KEY, Constants.DEFAULT_DRIVER_TURN_STICK_SCALE));
   private final RobotHardware hardware;
   private final Drive drive;
   private final LoggedDashboardChooser<Command> autoChooser;

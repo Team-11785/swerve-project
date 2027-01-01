@@ -24,9 +24,10 @@ import edu.wpi.first.units.measure.*;
 // https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
 /**
  * The CAN ids, motor directions, gear ratios and sizes come from Team-11785/swerve-drive-controler
- * (SDS MK5n, R3 drive gear). The module positions come from the CAD: a 737.2 mm square frame with
- * each wheel center 2.625 in inside its outer edges. TODO-measure: its encoder offsets are still 0,
- * and its CAN ids are marked "CHANGE ME". Check both before driving on the floor.
+ * (SDS MK5n, R3 drive gear), as of its commit d05c1f9. So do the module positions, which were
+ * measured on the robot: 0.59 m front to back and 0.605 m left to right. TODO-measure: its encoder
+ * offsets are still 0, and it has a TODO to reassign all the CAN ids. Check both before driving on
+ * the floor.
  */
 public class TunerConstants {
   // Both sets of gains need to be tuned to your individual robot.
@@ -81,14 +82,20 @@ public class TunerConstants {
   private static final SteerFeedbackType kSteerFeedbackType = SteerFeedbackType.FusedCANcoder;
 
   // The stator current at which the wheels start to slip;
-  // This needs to be tuned to your individual robot
-  private static final Current kSlipCurrent = Amps.of(120.0);
+  // This needs to be tuned to your individual robot. Starforge uses it as the drive
+  // stator limit, so it is the controller repo's drive motor limit
+  private static final Current kSlipCurrent = Amps.of(60.0);
 
   // Initial configs for the drive and steer motors and the azimuth encoder; these
   // cannot be null.
   // Some configs will be overwritten; check the `with*InitialConfigs()` API
   // documentation.
-  private static final TalonFXConfiguration driveInitialConfigs = new TalonFXConfiguration();
+  private static final TalonFXConfiguration driveInitialConfigs =
+      new TalonFXConfiguration()
+          .withCurrentLimits(
+              new CurrentLimitsConfigs()
+                  .withSupplyCurrentLimit(Amps.of(40))
+                  .withSupplyCurrentLimitEnable(true));
   private static final TalonFXConfiguration steerInitialConfigs =
       new TalonFXConfiguration()
           .withCurrentLimits(
@@ -97,8 +104,10 @@ public class TunerConstants {
                   // relatively
                   // low
                   // stator current limit to help avoid brownouts without impacting performance.
-                  .withStatorCurrentLimit(Amps.of(60))
-                  .withStatorCurrentLimitEnable(true));
+                  .withStatorCurrentLimit(Amps.of(40))
+                  .withStatorCurrentLimitEnable(true)
+                  .withSupplyCurrentLimit(Amps.of(20))
+                  .withSupplyCurrentLimitEnable(true));
   private static final CANcoderConfiguration encoderInitialConfigs = new CANcoderConfiguration();
   // Configs for the Pigeon 2; leave this null to skip applying Pigeon 2 configs
   private static final Pigeon2Configuration pigeonConfigs = null;
@@ -109,14 +118,14 @@ public class TunerConstants {
 
   // Theoretical free speed (m/s) at 12 V applied output;
   // This needs to be tuned to your individual robot
-  public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(6.05);
+  public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(5.8);
 
   // Every 1 rotation of the azimuth results in kCoupleRatio drive motor turns;
   // This may need to be tuned to your individual robot
   private static final double kCoupleRatio = (54.0 / 16.0) * (25.0 / 32.0);
 
   private static final double kSteerGearRatio = 287.0 / 11.0;
-  private static final Distance kWheelRadius = Inches.of(2.0);
+  private static final Distance kWheelRadius = Meters.of(0.05);
 
   private static final boolean kInvertLeftSide = false;
   private static final boolean kInvertRightSide = false;
@@ -165,46 +174,46 @@ public class TunerConstants {
   // Front Left
   private static final int kFrontLeftDriveMotorId = 0;
   private static final int kFrontLeftSteerMotorId = 4;
-  private static final int kFrontLeftEncoderId = 0;
+  private static final int kFrontLeftEncoderId = 2;
   private static final Angle kFrontLeftEncoderOffset = Rotations.of(0.0);
   private static final boolean kFrontLeftSteerMotorInverted = false;
   private static final boolean kFrontLeftEncoderInverted = false;
 
-  private static final Distance kFrontLeftXPos = Meters.of(0.302);
-  private static final Distance kFrontLeftYPos = Meters.of(0.302);
+  private static final Distance kFrontLeftXPos = Meters.of(0.295);
+  private static final Distance kFrontLeftYPos = Meters.of(0.3025);
 
   // Front Right
   private static final int kFrontRightDriveMotorId = 2;
   private static final int kFrontRightSteerMotorId = 6;
-  private static final int kFrontRightEncoderId = 2;
+  private static final int kFrontRightEncoderId = 0;
   private static final Angle kFrontRightEncoderOffset = Rotations.of(0.0);
   private static final boolean kFrontRightSteerMotorInverted = false;
   private static final boolean kFrontRightEncoderInverted = false;
 
-  private static final Distance kFrontRightXPos = Meters.of(0.302);
-  private static final Distance kFrontRightYPos = Meters.of(-0.302);
+  private static final Distance kFrontRightXPos = Meters.of(0.295);
+  private static final Distance kFrontRightYPos = Meters.of(-0.3025);
 
   // Back Left
   private static final int kBackLeftDriveMotorId = 3;
   private static final int kBackLeftSteerMotorId = 7;
-  private static final int kBackLeftEncoderId = 3;
+  private static final int kBackLeftEncoderId = 1;
   private static final Angle kBackLeftEncoderOffset = Rotations.of(0.0);
   private static final boolean kBackLeftSteerMotorInverted = false;
   private static final boolean kBackLeftEncoderInverted = false;
 
-  private static final Distance kBackLeftXPos = Meters.of(-0.302);
-  private static final Distance kBackLeftYPos = Meters.of(0.302);
+  private static final Distance kBackLeftXPos = Meters.of(-0.295);
+  private static final Distance kBackLeftYPos = Meters.of(0.3025);
 
   // Back Right
   private static final int kBackRightDriveMotorId = 1;
   private static final int kBackRightSteerMotorId = 5;
-  private static final int kBackRightEncoderId = 1;
+  private static final int kBackRightEncoderId = 3;
   private static final Angle kBackRightEncoderOffset = Rotations.of(0.0);
   private static final boolean kBackRightSteerMotorInverted = false;
   private static final boolean kBackRightEncoderInverted = false;
 
-  private static final Distance kBackRightXPos = Meters.of(-0.302);
-  private static final Distance kBackRightYPos = Meters.of(-0.302);
+  private static final Distance kBackRightXPos = Meters.of(-0.295);
+  private static final Distance kBackRightYPos = Meters.of(-0.3025);
 
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
